@@ -1,23 +1,39 @@
 import React, { useState } from 'react'
-import { SectionTitle, Label, RangeRow, ResultCard, AlertBox } from './UI'
+import { SectionTitle, Label, ResultCard, AlertBox } from './UI'
 import { fmt } from '../utils/format'
 
+function NumberField({ value, onChange, placeholder }) {
+  return (
+    <input
+      type="number"
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      placeholder={placeholder}
+      style={{ maxWidth: '160px' }}
+    />
+  )
+}
+
 export default function CalculatorTab() {
-  const [rent, setRent] = useState(1500)
-  const [renterInsurance, setRenterInsurance] = useState(15)
-  const [electric, setElectric] = useState(120)
-  const [water, setWater] = useState(50)
-  const [internet, setInternet] = useState(70)
-  const [petRent, setPetRent] = useState(0)
-  const [currentRent, setCurrentRent] = useState(1500)
-  const [buyingCeiling, setBuyingCeiling] = useState(2000)
+  const [rent, setRent] = useState('')
+  const [renterInsurance, setRenterInsurance] = useState('')
+  const [electric, setElectric] = useState('')
+  const [water, setWater] = useState('')
+  const [internet, setInternet] = useState('')
+  const [petRent, setPetRent] = useState('')
+  const [currentRent, setCurrentRent] = useState('')
+  const [buyingCeiling, setBuyingCeiling] = useState('')
 
-  const utilTotal = electric + water + internet
-  const trueTotal = rent + renterInsurance + petRent + utilTotal
-  const vsCurrentDiff = trueTotal - currentRent
-  const vsBuyingDiff = buyingCeiling - trueTotal
+  const n = (v) => v === '' ? 0 : parseFloat(v)
+  const hasRent = rent !== ''
+  const hasCurrentRent = currentRent !== ''
+  const hasCeiling = buyingCeiling !== ''
 
-  const verdictType = trueTotal <= buyingCeiling ? 'go' : 'warn'
+  const utilTotal = n(electric) + n(water) + n(internet)
+  const trueTotal = n(rent) + n(renterInsurance) + n(petRent) + utilTotal
+  const vsCurrentDiff = trueTotal - n(currentRent)
+  const vsBuyingDiff = n(buyingCeiling) - trueTotal
+  const verdictType = trueTotal <= n(buyingCeiling) ? 'go' : 'warn'
 
   return (
     <div>
@@ -26,65 +42,73 @@ export default function CalculatorTab() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '16px' }}>
         <div>
           <Label>Monthly Rent</Label>
-          <RangeRow min={800} max={3000} step={25} value={rent} onChange={setRent} display={fmt(rent)} />
+          <NumberField value={rent} onChange={setRent} placeholder="$" />
 
           <Label>Renters Insurance (mo)</Label>
-          <RangeRow min={0} max={60} step={5} value={renterInsurance} onChange={setRenterInsurance} display={fmt(renterInsurance)} />
+          <NumberField value={renterInsurance} onChange={setRenterInsurance} placeholder="$" />
 
           <Label>Pet Rent / Fee (mo)</Label>
-          <RangeRow min={0} max={100} step={5} value={petRent} onChange={setPetRent} display={fmt(petRent)} />
+          <NumberField value={petRent} onChange={setPetRent} placeholder="$" />
         </div>
         <div>
           <Label>Electric / Gas (mo)</Label>
-          <RangeRow min={30} max={300} step={10} value={electric} onChange={setElectric} display={fmt(electric)} />
+          <NumberField value={electric} onChange={setElectric} placeholder="$" />
 
           <Label>Water / Sewer / Trash (mo)</Label>
-          <RangeRow min={0} max={150} step={5} value={water} onChange={setWater} display={fmt(water)} />
+          <NumberField value={water} onChange={setWater} placeholder="$" />
 
           <Label>Internet (mo)</Label>
-          <RangeRow min={0} max={150} step={5} value={internet} onChange={setInternet} display={fmt(internet)} />
+          <NumberField value={internet} onChange={setInternet} placeholder="$" />
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '18px' }}>
-        <ResultCard label="Base Rent" value={fmt(rent)} sub="Advertised rent" />
-        <ResultCard label="Utilities + Extras" value={fmt(utilTotal + renterInsurance + petRent)} sub="Insurance, pet, utilities" />
-        <ResultCard label="True Monthly Cost" value={fmt(trueTotal)} sub="Everything combined" colorVar="var(--accent)" />
-      </div>
+      {!hasRent ? (
+        <AlertBox type="info">Enter a monthly rent above to see the calculated totals.</AlertBox>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '18px' }}>
+          <ResultCard label="Base Rent" value={fmt(n(rent))} sub="Advertised rent" />
+          <ResultCard label="Utilities + Extras" value={fmt(utilTotal + n(renterInsurance) + n(petRent))} sub="Insurance, pet, utilities" />
+          <ResultCard label="True Monthly Cost" value={fmt(trueTotal)} sub="Everything combined" colorVar="var(--accent)" />
+        </div>
+      )}
 
       <SectionTitle>Compare Against Your Situation</SectionTitle>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '16px' }}>
         <div>
           <Label>Your Current Rent (for comparison)</Label>
-          <RangeRow min={800} max={3000} step={25} value={currentRent} onChange={setCurrentRent} display={fmt(currentRent)} />
+          <NumberField value={currentRent} onChange={setCurrentRent} placeholder="$" />
         </div>
         <div>
-          <Label>Your Buying Budget Ceiling (from ni-homebuyer)</Label>
-          <RangeRow min={1500} max={2500} step={50} value={buyingCeiling} onChange={setBuyingCeiling} display={fmt(buyingCeiling)} />
+          <Label>Your Buying Budget Ceiling</Label>
+          <NumberField value={buyingCeiling} onChange={setBuyingCeiling} placeholder="$" />
         </div>
       </div>
 
-      <AlertBox type={verdictType}>
-        {trueTotal <= buyingCeiling
-          ? `✓ This rental (${fmt(trueTotal)}/mo true cost) fits under your ${fmt(buyingCeiling)} buying-budget ceiling — ${fmt(vsBuyingDiff)}/mo of room. Moving here wouldn't strain the savings you're building toward land.`
-          : `⚠ This rental (${fmt(trueTotal)}/mo true cost) exceeds your ${fmt(buyingCeiling)} buying-budget ceiling by ${fmt(Math.abs(vsBuyingDiff))}/mo. Worth asking whether the upgrade is worth slowing down your land savings.`}
-      </AlertBox>
+      {hasRent && hasCeiling && (
+        <AlertBox type={verdictType}>
+          {trueTotal <= n(buyingCeiling)
+            ? `✓ This rental (${fmt(trueTotal)}/mo true cost) fits under your ${fmt(n(buyingCeiling))} buying-budget ceiling — ${fmt(vsBuyingDiff)}/mo of room. Moving here wouldn't strain the savings you're building toward land.`
+            : `⚠ This rental (${fmt(trueTotal)}/mo true cost) exceeds your ${fmt(n(buyingCeiling))} buying-budget ceiling by ${fmt(Math.abs(vsBuyingDiff))}/mo. Worth asking whether the upgrade is worth slowing down your land savings.`}
+        </AlertBox>
+      )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-        <ResultCard
-          label="vs. Your Current Rent"
-          value={vsCurrentDiff >= 0 ? `+${fmt(vsCurrentDiff)}` : `-${fmt(Math.abs(vsCurrentDiff))}`}
-          sub={vsCurrentDiff >= 0 ? 'More expensive per month' : 'Cheaper per month'}
-          colorVar={vsCurrentDiff > 0 ? 'var(--warn)' : 'var(--green)'}
-        />
-        <ResultCard
-          label="Annual Cost Difference"
-          value={vsCurrentDiff >= 0 ? `+${fmt(vsCurrentDiff * 12)}` : `-${fmt(Math.abs(vsCurrentDiff) * 12)}`}
-          sub="Over 12 months vs. current rent"
-          colorVar={vsCurrentDiff > 0 ? 'var(--warn)' : 'var(--green)'}
-        />
-      </div>
+      {hasRent && hasCurrentRent && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+          <ResultCard
+            label="vs. Your Current Rent"
+            value={vsCurrentDiff >= 0 ? `+${fmt(vsCurrentDiff)}` : `-${fmt(Math.abs(vsCurrentDiff))}`}
+            sub={vsCurrentDiff >= 0 ? 'More expensive per month' : 'Cheaper per month'}
+            colorVar={vsCurrentDiff > 0 ? 'var(--warn)' : 'var(--green)'}
+          />
+          <ResultCard
+            label="Annual Cost Difference"
+            value={vsCurrentDiff >= 0 ? `+${fmt(vsCurrentDiff * 12)}` : `-${fmt(Math.abs(vsCurrentDiff) * 12)}`}
+            sub="Over 12 months vs. current rent"
+            colorVar={vsCurrentDiff > 0 ? 'var(--warn)' : 'var(--green)'}
+          />
+        </div>
+      )}
     </div>
   )
 }
