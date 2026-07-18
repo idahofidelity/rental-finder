@@ -1,6 +1,14 @@
-import React, { useState } from 'react'
-import { SectionTitle, AlertBox } from './UI'
-import { SEARCH_SITES, AREA_SLUGS } from '../data/seed'
+import React, { useState, useMemo } from 'react'
+import { SectionTitle, AlertBox, Label } from './UI'
+import { SEARCH_SITES, NORTH_IDAHO_COUNTIES, COUNTY_OPTIONS } from '../data/seed'
+
+function slugify(city) {
+  return city
+    .toLowerCase()
+    .replace(/'/g, '')
+    .replace(/\./g, '')
+    .replace(/\s+/g, '-')
+}
 
 function LaunchBtn({ site, url }) {
   return (
@@ -20,21 +28,39 @@ function LaunchBtn({ site, url }) {
 }
 
 export default function SearchTab() {
-  const [area, setArea] = useState('Coeur d\'Alene')
-  const slug = AREA_SLUGS[area]
+  const [county, setCounty] = useState('Kootenai County')
+  const [city, setCity] = useState('Coeur d\'Alene')
+
+  const citiesInCounty = NORTH_IDAHO_COUNTIES[county] || []
+
+  const handleCountyChange = (newCounty) => {
+    setCounty(newCounty)
+    setCity(NORTH_IDAHO_COUNTIES[newCounty][0])
+  }
+
+  const slug = useMemo(() => slugify(city), [city])
 
   return (
     <div>
-      <SectionTitle style={{ marginTop: 0 }}>Search by Area</SectionTitle>
+      <SectionTitle style={{ marginTop: 0 }}>Search by County & City</SectionTitle>
 
-      <div style={{ marginBottom: '16px' }}>
-        <select value={area} onChange={e => setArea(e.target.value)} style={{ maxWidth: '260px' }}>
-          {Object.keys(AREA_SLUGS).map(a => <option key={a} value={a}>{a}</option>)}
-        </select>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px', maxWidth: '520px' }}>
+        <div>
+          <Label>County</Label>
+          <select value={county} onChange={e => handleCountyChange(e.target.value)}>
+            {COUNTY_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div>
+          <Label>City / Town</Label>
+          <select value={city} onChange={e => setCity(e.target.value)}>
+            {citiesInCounty.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
       </div>
 
       <AlertBox type="info">
-        Links open pre-filtered to <strong>{area}</strong> where the site supports it. Craigslist and Facebook Marketplace search broader Spokane/CdA regional listings — use their on-page filters to narrow further.
+        Links open pre-filtered to <strong>{city}</strong> where the site supports it. Smaller towns may not have dedicated pages on every site — the search will fall back to the site's general search if so. Craigslist and Facebook Marketplace search broader regional listings regardless of city selected — use their on-page filters to narrow further.
       </AlertBox>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '20px' }}>

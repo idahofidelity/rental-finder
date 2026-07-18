@@ -9,14 +9,33 @@ export const STATUS_OPTIONS = [
   { value: 'lost', label: 'Lost / Rented to Other', color: 'var(--red)' },
 ]
 
+export const NORTH_IDAHO_COUNTIES = {
+  'Kootenai County': [
+    'Coeur d\'Alene', 'Post Falls', 'Hayden', 'Rathdrum', 'Spirit Lake',
+    'Athol', 'Dalton Gardens', 'Harrison', 'Huetter', 'Worley',
+    'Bayview', 'Cataldo', 'Hauser',
+  ],
+  'Bonner County': [
+    'Sandpoint', 'Priest River', 'Ponderay', 'Dover', 'Kootenai',
+    'Oldtown', 'Hope', 'East Hope',
+  ],
+  'Boundary County': [
+    'Bonners Ferry', 'Moyie Springs',
+  ],
+  'Benewah County': [
+    'St. Maries', 'Plummer', 'Tensed',
+  ],
+  'Shoshone County': [
+    'Wallace', 'Kellogg', 'Mullan', 'Osburn', 'Pinehurst',
+    'Smelterville', 'Wardner',
+  ],
+}
+
+export const COUNTY_OPTIONS = Object.keys(NORTH_IDAHO_COUNTIES)
+
+// Flat list of every city, used for the Tracker's area filter
 export const AREA_OPTIONS = [
-  'Coeur d\'Alene',
-  'Post Falls',
-  'Hayden',
-  'Rathdrum',
-  'Spirit Lake',
-  'Hauser',
-  'Athol',
+  ...Object.values(NORTH_IDAHO_COUNTIES).flat(),
   'Other',
 ]
 
@@ -42,15 +61,5 @@ export const SEARCH_SITES = [
     urlFor: () => `https://www.facebook.com/marketplace/category/propertyrentals`,
   },
 ]
-
-export const AREA_SLUGS = {
-  'Coeur d\'Alene': 'coeur-dalene',
-  'Post Falls': 'post-falls',
-  'Hayden': 'hayden',
-  'Rathdrum': 'rathdrum',
-  'Spirit Lake': 'spirit-lake',
-  'Hauser': 'hauser',
-  'Athol': 'athol',
-}
 
 export const SEED_RENTALS = []
